@@ -1,0 +1,23 @@
+{
+  "name": "shopit",
+  "version": "1.0.0",
+  "description": "Full ecommerce using MERN",
+  "license": "ISC",
+  "author": "Wakhata Joshua",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "SET NODE_ENV=DEVELOPMENT && nodemon backend/server",
+    "prod": "SET NODE_ENV=PRODUCTION && nodemon backend/server",
+    "seeder": "node backend/utils/seeder.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mongoose": "^9.6.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
