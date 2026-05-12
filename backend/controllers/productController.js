@@ -16,19 +16,20 @@ exports.newProduct = catchAsyncErrors(async (req, res, next) => {
 // Get All Products => /api/v1/products
 exports.getProducts = catchAsyncErrors(async (req, res, next) => {
 
-    const resPerPage = 5;
+    const resPerPage = 8;
     const productCount = await Product.countDocuments();
 
     const apiFeatures = new APIFeatures(Product.find(), req.query)
         .search().filter().pagination(resPerPage);
     const products = await apiFeatures.query;
+
     res.status(200).json({
         success: true,
         count: products.length,
         products: products.length,
         products,
         productCount
-    });
+    })
 });
 
 // Get Single Product => /api/v1/admin/product/:id
