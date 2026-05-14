@@ -12,14 +12,19 @@ export const productsReducer = (state = { products: [] }, action) => {
     switch (action.type) {
         case ALL_PRODUCTS_REQUEST:
             return {
+                ...state,
                 loading: true,
-                products: []
+                products: [],
+                productsCount: 0,
+                resPerPage: 0,
+                filteredProductsCount: 0
             }
         case ALL_PRODUCTS_SUCCESS:
             return {
                 loading: false,
                 products: action.payload.products,
-                productsCount: action.payload.productsCount
+                productsCount: action.payload.productCount,
+                resPerPage: action.payload.resPerPage
             }
         case ALL_PRODUCTS_FAIL:
             return {

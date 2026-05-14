@@ -2,7 +2,7 @@ import React, { useEffect, Fragment } from 'react'
 import { useSelector, useDispatch } from 'react-redux';
 import { clearErrors, getProductDetails } from '../../actions/productActions';
 import { toast } from 'react-toastify';
-import Loader from '../Loader';
+import Loader from '../layout/Loader';
 import MetaData from '../layout/MetaData';
 import { useParams } from 'react-router-dom';
 import { Carousel } from 'react-bootstrap';

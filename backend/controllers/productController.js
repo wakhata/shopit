@@ -20,13 +20,19 @@ exports.getProducts = catchAsyncErrors(async (req, res, next) => {
     const productCount = await Product.countDocuments();
 
     const apiFeatures = new APIFeatures(Product.find(), req.query)
-        .search().filter().pagination(resPerPage);
+        .search().filter();
+
+    const filteredProductsCount = await apiFeatures.query.clone().countDocuments();
+
+    apiFeatures.pagination(resPerPage);
+
     const products = await apiFeatures.query;
 
     res.status(200).json({
         success: true,
         count: products.length,
-        products: products.length,
+        resPerPage: resPerPage,
+        filteredProductsCount: filteredProductsCount,
         products,
         productCount
     })

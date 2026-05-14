@@ -1,6 +1,11 @@
 const express = require('express');
 const app = express();
 
+// Express 5 defaults to the "simple" query parser, so bracket notation like
+// price[gte] / price[lte] stays flat and breaks APIFeatures.filter(). Extended
+// parsing (qs) nests price correctly for MongoDB operators.
+app.set('query parser', 'extended');
+
 const cookieParser = require('cookie-parser');
 
 // Import all middlewares
