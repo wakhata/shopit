@@ -1,6 +1,8 @@
+const path = require('path');
 const app = require('./app');
 const connectDatabase = require('./config/database');
 const dotenv = require('dotenv');
+const cloudinary = require('cloudinary');
 
 // Handling Uncaught Exception
 process.on('uncaughtException', err => {
@@ -11,8 +13,18 @@ process.on('uncaughtException', err => {
     });
 });
 
-// Setting up config file
-dotenv.config({ path: 'backend/config/config.env'});
+// Setting up config file (path is relative to this file so it works from any cwd)
+dotenv.config({ path: path.join(__dirname, 'config', 'config.env') });
+
+// Setup cloudinary — values must match one product environment in the Cloudinary console
+const cloudName = (process.env.CLOUDINARY_CLOUD_NAME || '').trim();
+const apiKey = (process.env.CLOUDINARY_API_KEY || '').trim();
+const apiSecret = (process.env.CLOUDINARY_API_SECRET || '').trim();
+cloudinary.config({
+    cloud_name: cloudName,
+    api_key: apiKey,
+    api_secret: apiSecret
+});
 
 // Connecting to database
 connectDatabase();

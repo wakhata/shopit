@@ -4,17 +4,37 @@ const ErrorHandler = require('../utils/errorHandler');
 const sendToken = require('../utils/jwtToken');
 const sendEmail = require('../utils/sendEmail');
 const crypto = require('crypto'); // Not installed. Sends the token to the backend to reset the password. Not installed.
+const cloudinary = require('cloudinary');
+const fs = require('fs/promises');
 
 // Register a user => /api/v1/register
-exports.registerUser = catchAsyncErrors(async (req, res, next) => {
+exports.registerUser = catchAsyncErrors(async (req, res, next) => { // Uploading the avatar to Cloudinary and creating the user in the database at the same time.
     const { name, email, password } = req.body;
+    if (!req.files || !req.files.avatar) {
+        return next(new ErrorHandler('Please upload a profile picture', 400));
+    }
+    const userAvatar = req.files.avatar;
+    if (!userAvatar.tempFilePath) {
+        return next(new ErrorHandler('Avatar upload failed. Try again or use a smaller image.', 400));
+    }
+    const result = await cloudinary.v2.uploader.upload(userAvatar.tempFilePath, {
+        folder: 'avatars',
+        width: 150,
+        height: 150,
+        crop: 'scale'
+    });
+    try {
+        await fs.unlink(userAvatar.tempFilePath);
+    } catch {
+        /* temp file may already be removed */
+    }
     const user = await User.create({
         name,
         email,
         password,
         avatar: {
-            public_id: 'cld-sample',
-            url: 'https://res.cloudinary.com/su-bula/image/upload/v1778556051/cld-sample.jpg'
+            public_id: result.public_id,
+            url: result.secure_url
         }
     });
     sendToken(user, 201, res);
@@ -59,7 +79,7 @@ exports.forgotPassword = catchAsyncErrors(async (req, res, next) => {
     const resetToken = user.getResetPasswordToken();
     await user.save({ validateBeforeSave: false });
     // Create reset password url
-    const resetUrl = `${req.protocol}://${req.get('host')}/api/v1/password/reset/${resetToken}`;
+    const resetUrl = `${process.env.FRONTEND_URL}/password/reset/${resetToken}`;
     const message = `Your password reset token is as follow:\n\n${resetUrl}\n\nIf you have not requested this email, then ignore it.`
     try {
         await sendEmail({
@@ -98,7 +118,11 @@ exports.resetPassword = catchAsyncErrors(async (req, res, next) => {
     user.resetPasswordToken = undefined;
     user.resetPasswordExpire = undefined;
     await user.save();
-    sendToken(user, 200, res)
+
+    res.status(200).json({
+        success: true,
+        message: 'Password updated successfully'
+    });
 });
 
 // Get user profile => /api/v1/me
@@ -129,8 +153,35 @@ exports.updateProfile = catchAsyncErrors(async (req, res, next) => {
     const newUserData = {
         name: req.body.name,
         email: req.body.email
+    };
+
+    // New.avatar file only (same flow as register). Avoid Cloudinary on empty/string fields —
+    // the client always sent `avatar` in the body (often ""), which caused "Could not decode base64".
+    if (req.files && req.files.avatar) {
+        const existingUser = await User.findById(req.user.id);
+        const userAvatar = req.files.avatar;
+        if (!userAvatar.tempFilePath) {
+            return next(new ErrorHandler('Avatar upload failed. Try again or use a smaller image.', 400));
+        }
+        if (existingUser.avatar && existingUser.avatar.public_id) {
+            await cloudinary.v2.uploader.destroy(existingUser.avatar.public_id);
+        }
+        const result = await cloudinary.v2.uploader.upload(userAvatar.tempFilePath, {
+            folder: 'avatars',
+            width: 150,
+            height: 150,
+            crop: 'scale'
+        });
+        try {
+            await fs.unlink(userAvatar.tempFilePath);
+        } catch {
+            /* temp file may already be removed */
+        }
+        newUserData.avatar = {
+            public_id: result.public_id,
+            url: result.secure_url
+        };
     }
-    // Update Avatar: TODO
 
     const user = await User.findByIdAndUpdate(req.user.id, newUserData, {
         new: true,

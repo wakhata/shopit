@@ -55,12 +55,8 @@ const Home = () => {
     const itemsPerPage = resPerPage || 8;
     const pageCount = Math.max(1, Math.ceil((productsCount || 0) / itemsPerPage));
 
-    function setCurrentPageNo(pageNumber) {
-        setCurrentPage(pageNumber);
-    }
-
     let count = productsCount;
-    if(keyword) {
+    if (keyword) {
         count = filteredProductsCount;
     }
 
@@ -101,15 +97,15 @@ const Home = () => {
                                             />
 
                                             <hr className='my-4' />
-                                           
+
                                             <div className='mt-5'>
                                                 <h4 className='mb-3'>Categories</h4>
                                                 <ul className='pl-0'>
                                                     {categories.map((category) => (
-                                                        <li 
-                                                        key={category} 
-                                                        style={{cursor: 'pointer', listStyleType: 'none'}} 
-                                                        onClick={() => setCategory(category)}
+                                                        <li
+                                                            key={category}
+                                                            style={{ cursor: 'pointer', listStyleType: 'none' }}
+                                                            onClick={() => setCategory(category)}
                                                         >{category}</li>
                                                     ))}
                                                 </ul>
@@ -117,9 +113,9 @@ const Home = () => {
                                             <hr className='my-4' />
                                             <div className='mt-5'>
                                                 {[1, 2, 3, 4, 5].map((star) => (
-                                                    <li key={star} 
-                                                    style={{cursor: 'pointer', listStyleType: 'none'}} 
-                                                    onClick={() => setRating(star)}
+                                                    <li key={star}
+                                                        style={{ cursor: 'pointer', listStyleType: 'none' }}
+                                                        onClick={() => setRating(star)}
                                                     >
                                                         <div className='rating-outer'>
                                                             <div className='rating-inner' style={{ width: `${(star / 5) * 100}%` }}></div>
