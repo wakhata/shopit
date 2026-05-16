@@ -37,8 +37,12 @@ const Home = () => {
         'Other',
     ]
 
+    const setCurrentPageNo = (pageNo) => {
+        setCurrentPage(pageNo);
+    };
+
     useEffect(() => {
-        setCurrentPage(1);
+        setCurrentPageNo(1);
     }, [keyword]);
 
     useEffect(() => {
@@ -147,7 +151,7 @@ const Home = () => {
                             <Paginate
                                 pageCount={pageCount}
                                 forcePage={currentPage - 1}
-                                onPageChange={({ selected }) => setCurrentPage(selected + 1)}
+                                onPageChange={({ selected }) => setCurrentPageNo(selected + 1)}
                                 pageRangeDisplayed={2}
                                 marginPagesDisplayed={2}
                                 containerClassName="pagination justify-content-center"

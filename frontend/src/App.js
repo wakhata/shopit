@@ -15,6 +15,7 @@ import UpdateProfile from './components/user/UpdateProfile';
 import UpdatePassword from './components/user/UpdatePassword';
 import ForgotPassword from './components/user/ForgotPassword';
 import NewPassword from './components/user/NewPassword';
+import Cart from './components/cart/Cart';
 
 import { loadUser } from './actions/authActions';
 import store from './store';
@@ -43,6 +44,7 @@ function App() {
             <Route path="/password/forgot" element={<ForgotPassword />} />
             <Route path="/password/reset/:token" element={<NewPassword />} />
             <Route path="/password/new" element={<NewPassword />} />
+            <Route path="/cart" element={<Cart />} />
           </Routes>
         </div>
         <Footer />

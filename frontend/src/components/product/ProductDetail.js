@@ -1,4 +1,4 @@
-import React, { useEffect, Fragment } from 'react'
+import React, { useEffect, Fragment, useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux';
 import { clearErrors, getProductDetails } from '../../actions/productActions';
 import { toast } from 'react-toastify';
@@ -6,9 +6,11 @@ import Loader from '../layout/Loader';
 import MetaData from '../layout/MetaData';
 import { useParams } from 'react-router-dom';
 import { Carousel } from 'react-bootstrap';
+import { addToCart } from '../../actions/cartActions';
 
 const ProductDetail = () => {
 
+    const [quantity, setQuantity] = useState(1);
     const dispatch = useDispatch();
     const { id } = useParams();
     const { product, loading, error } = useSelector((state) => state.productDetails);
@@ -23,6 +25,23 @@ const ProductDetail = () => {
             dispatch(clearErrors());
         }
     }, [dispatch, error]);
+
+    const addToCartHandler = () => {
+        dispatch(addToCart(id, quantity));
+    }
+
+    const decreaseQty = () => {
+        const count = document.querySelector('.count')
+        if (count.valueAsNumber <= 1) return;
+        const qty = count.valueAsNumber - 1;
+        setQuantity(qty);
+    }
+    const increaseQty = () => {
+        const count = document.querySelector('.count')
+        if (count.valueAsNumber >= product.stock) return;
+        const qty = count.valueAsNumber + 1;
+        setQuantity(qty);
+    }
 
     return (
         <Fragment>
@@ -55,13 +74,13 @@ const ProductDetail = () => {
 
                             <p id="product_price">${product.price}</p>
                             <div className="stockCounter d-inline">
-                                <span className="btn btn-danger minus">-</span>
+                                <span className="btn btn-danger minus" onClick={decreaseQty}>-</span>
 
-                                <input type="number" className="form-control count d-inline" value="1" readOnly />
+                                <input type="number" className="form-control count d-inline" value={quantity} readOnly />
 
-                                <span className="btn btn-primary plus">+</span>
+                                <span className="btn btn-primary plus" onClick={increaseQty}>+</span>
                             </div>
-                            <button type="button" id="cart_btn" className="btn btn-primary d-inline ml-4">Add to Cart</button>
+                            <button type="button" id="cart_btn" className="btn btn-primary d-inline ml-4" onClick={addToCartHandler} disabled={product.stock === 0}>Add to Cart</button>
 
                             <hr />
 
