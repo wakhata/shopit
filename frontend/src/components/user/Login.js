@@ -1,28 +1,33 @@
 import React, { useState, useEffect, Fragment } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { login, clearErrors } from '../../actions/authActions';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Loader from '../layout/Loader';
 import MetaData from '../layout/MetaData';
 
-const Login = () => {
+const Login = ({history, alert}) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const location = useLocation();
     const { isAuthenticated, error, loading } = useSelector((state) => state.auth);
+
+    const params = new URLSearchParams(location.search);
+    const redirect = params.get('redirect') || '/';
+    const redirectPath = redirect.startsWith('/') ? redirect : `/${redirect}`;
 
     useEffect(() => {
         if (isAuthenticated) {
-            navigate('/');
+            navigate(redirectPath);
         }
 
         if (error) {
             toast.error(error);
             dispatch(clearErrors());
         }
-    }, [dispatch, error, isAuthenticated, navigate]);
+    }, [dispatch, error, isAuthenticated, navigate, redirectPath]);
 
     const submitHandler = (e) => {
         e.preventDefault();

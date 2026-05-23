@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import MetaData from '../layout/MetaData'
 
 import { useDispatch, useSelector } from 'react-redux'
-import { addToCart, removeItemFromCart } from '../../actions/cartActions'
+import { addItemToCart, removeItemFromCart } from '../../actions/cartActions'
 
 const Cart = () => {
 
@@ -22,7 +22,7 @@ const Cart = () => {
 
         if (newQty > stock) return;
 
-        dispatch(addToCart(id, newQty))
+        dispatch(addItemToCart(id, newQty))
     }
 
     const decreaseQty = (id, quantity) => {
@@ -33,11 +33,11 @@ const Cart = () => {
             return;
         }
 
-        dispatch(addToCart(id, newQty));
+        dispatch(addItemToCart(id, newQty));
     }
 
     const checkoutHandler = () => {
-        navigate('/login?redirect=shipping')
+        navigate('/login?redirect=/shipping')
     }
 
     return (
@@ -61,7 +61,7 @@ const Cart = () => {
                                             </div>
 
                                             <div className="col-5 col-lg-3">
-                                                <Link to={`/products/${item.product}`}>{item.name}</Link>
+                                                <Link to={`/product/${item.product}`}>{item.name}</Link>
                                             </div>
 
 

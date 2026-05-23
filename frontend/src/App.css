@@ -647,3 +647,12 @@ ul.CTAs a {
   font-size: 0.8rem;
   color: grey;
 }
+
+.order-success-card {
+  border-radius: 1rem;
+}
+
+.order-success-icon {
+  font-size: 6rem;
+  color: #28a745;
+}

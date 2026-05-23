@@ -1,8 +1,12 @@
 const path = require('path');
-const app = require('./app');
-const connectDatabase = require('./config/database');
 const dotenv = require('dotenv');
 const cloudinary = require('cloudinary');
+
+// Load env before app/routes so controllers (e.g. Stripe) see config values
+dotenv.config({ path: path.join(__dirname, 'config', 'config.env') });
+
+const app = require('./app');
+const connectDatabase = require('./config/database');
 
 // Handling Uncaught Exception
 process.on('uncaughtException', err => {
@@ -12,9 +16,6 @@ process.on('uncaughtException', err => {
         process.exit(1);
     });
 });
-
-// Setting up config file (path is relative to this file so it works from any cwd)
-dotenv.config({ path: path.join(__dirname, 'config', 'config.env') });
 
 // Setup cloudinary — values must match one product environment in the Cloudinary console
 const cloudName = (process.env.CLOUDINARY_CLOUD_NAME || '').trim();

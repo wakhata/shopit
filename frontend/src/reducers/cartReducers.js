@@ -5,7 +5,9 @@ export const cartReducer = (state = { cartItems: [], shippingInfo: {} }, action)
 
         case ADD_TO_CART:
             const item = action.payload;
+
             const isItemExist = state.cartItems.find(i => i.product === item.product)
+
             if (isItemExist) {
                 return {
                     ...state,
@@ -24,24 +26,14 @@ export const cartReducer = (state = { cartItems: [], shippingInfo: {} }, action)
                 cartItems: state.cartItems.filter(i => i.product !== action.payload)
             }
 
+
         case SAVE_SHIPPING_INFO:
             return {
                 ...state,
                 shippingInfo: action.payload
             }
 
-        default:
-            return state
-    }
-}
 
-export const shippingInfoReducer = (state = { shippingInfo: {} }, action) => {
-    switch (action.type) {
-        case SAVE_SHIPPING_INFO:
-            return {
-                ...state,
-                shippingInfo: action.payload
-            }
         default:
             return state
     }

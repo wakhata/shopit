@@ -1,11 +1,12 @@
 import React from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 
 import Loader from '../layout/Loader'
 
 const ProtectedRoute = ({ children, isAdmin = false }) => {
 
+    const location = useLocation()
     const { isAuthenticated, loading, user } = useSelector(state => state.auth)
 
     if (loading) {
@@ -13,7 +14,7 @@ const ProtectedRoute = ({ children, isAdmin = false }) => {
     }
 
     if (!isAuthenticated) {
-        return <Navigate to="/login" replace />
+        return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname)}`} replace />
     }
 
     if (isAdmin === true && user?.role !== 'admin') {

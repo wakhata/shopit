@@ -6,7 +6,7 @@ import Loader from '../layout/Loader';
 import MetaData from '../layout/MetaData';
 import { useParams } from 'react-router-dom';
 import { Carousel } from 'react-bootstrap';
-import { addToCart } from '../../actions/cartActions';
+import { addItemToCart } from '../../actions/cartActions';
 
 const ProductDetail = () => {
 
@@ -27,7 +27,7 @@ const ProductDetail = () => {
     }, [dispatch, error]);
 
     const addToCartHandler = () => {
-        dispatch(addToCart(id, quantity));
+        dispatch(addItemToCart(id, quantity));
     }
 
     const decreaseQty = () => {
